@@ -214,6 +214,11 @@ void SetRodentHomeDir() {
 
         RodentHomeDirWStr = CStr2WStr(exe_path);
 
+        // executable in a subdirectory (e.g. exe/): data files are in the parent directory
+        if (!DirOrFileExists((std::string(exe_path) + "personalities/basic.ini").c_str())
+            && DirOrFileExists((std::string(exe_path) + "../personalities/basic.ini").c_str()))
+            RodentHomeDirWStr = CStr2WStr((std::string(exe_path) + "../").c_str());
+
 #if defined(RODENT_DATADIR)
         // installed by `make install`: the data files are in RODENT_DATADIR, not next to the executable
         std::string data_dir = MAKESTR(RODENT_DATADIR) "/";
