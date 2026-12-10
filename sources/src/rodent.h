@@ -981,7 +981,9 @@ class cEngine {
     std::thread mWorker;
     void StartThinkThread(POS *p) {
         mDpCompleted = 0;
-        mWorker = std::thread([&] { Think(p); });
+        // capture p by value: by reference, the thread would read it from this
+        // function's stack after it has returned
+        mWorker = std::thread([this, p] { Think(p); });
     }
 
     ~cEngine() { WaitThinkThread(); };  // should fix crash on windows on console closing
