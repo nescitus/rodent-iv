@@ -8,8 +8,8 @@ DATADIR = /usr/share/rodentIV
 CC = g++
 
 # define the compile-time flags
-CFLAGS = -g -w -Wfatal-errors -pipe -DNDEBUG -O3 -fno-rtti -finline-functions -fprefetch-loop-arrays -DBOOKPATH=$(DATADIR)
-C1FLAGS = -g -w -Wfatal-errors -pipe -DWRITEDEBUGFILE -DBOOKPATH=$(DATADIR)
+CFLAGS = -g -w -Wfatal-errors -pipe -DNDEBUG -O3 -fno-rtti -finline-functions -fprefetch-loop-arrays -DRODENT_DATADIR=$(DATADIR)
+C1FLAGS = -g -w -Wfatal-errors -pipe -DWRITEDEBUGFILE -DRODENT_DATADIR=$(DATADIR)
 
 # define the link options
 LDFLAGS = -s -lm
@@ -31,12 +31,12 @@ install:
 	mkdir -p -m 755 $(BINDIR)
 	mkdir -p -m 755 $(DATADIR)
 	cp $(EXENAME) $(BINDIR)
-	cp $(CONFIGFILE) $(DATADIR)
 	find -name '*.txt' -type f -exec cp '{}' $(DATADIR) \;
 	cp -r ../books $(DATADIR)
 	cp -r ../personalities $(DATADIR)
-	chmod 755 $(BINDIR)/$(EXENAME)
-	chmod -R 644 $(DATADIR)/*
+	chmod 755 $(BINDIR)/$(notdir $(EXENAME))
+	find $(DATADIR) -type d -exec chmod 755 {} +
+	find $(DATADIR) -type f -exec chmod 644 {} +
 
 help:
 	@echo ""

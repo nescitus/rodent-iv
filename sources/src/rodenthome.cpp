@@ -199,10 +199,28 @@ void SetRodentHomeDir() {
     } else  {
         char exe_path[1024];
         // getting the current executable location ...
-        readlink("/proc/self/exe", exe_path, sizeof(exe_path));
-        *(strrchr(exe_path, '/') + 1) = '\0';
+        // readlink does not end the string with '\0', and fails where /proc/self/exe
+        // does not exist (FreeBSD): then use the current directory
+        ssize_t len = readlink("/proc/self/exe", exe_path, sizeof(exe_path) - 1);
+        char *last_slash = NULL;
+        if (len > 0) {
+            exe_path[len] = '\0';
+            last_slash = strrchr(exe_path, '/');
+        }
+        if (last_slash != NULL)
+            *(last_slash + 1) = '\0';
+        else
+            strcpy(exe_path, "./");
 
         RodentHomeDirWStr = CStr2WStr(exe_path);
+
+#if defined(RODENT_DATADIR)
+        // installed by `make install`: the data files are in RODENT_DATADIR, not next to the executable
+        std::string data_dir = MAKESTR(RODENT_DATADIR) "/";
+        if (!DirOrFileExists((std::string(exe_path) + "personalities/basic.ini").c_str())
+            && DirOrFileExists((data_dir + "personalities/basic.ini").c_str()))
+            RodentHomeDirWStr = CStr2WStr(data_dir.c_str());
+#endif
     }
 
 #endif

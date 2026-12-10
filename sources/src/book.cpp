@@ -431,8 +431,13 @@ int sBook::GetPolyglotMove(POS *p, bool print_output) {
         const int score = entry->weight;
 
         int internal_move = (Fsq(move) << 6) | Tsq(move);
+        // Polyglot promotion piece, bits 12-14: 1 = knight, 2 = bishop, 3 = rook, 4 = queen
+        const int promotion = (move >> 12) & 7;
+        std::string move_str = MoveToStr(internal_move);
+        if (promotion >= 1 && promotion <= 4)
+            move_str += " nbrq"[promotion];
         // convert uci-castle-notation (TakeKing) to internal-move (castle-flag)
-        internal_move = p->StrToMove(MoveToStr(internal_move).c_str());
+        internal_move = p->StrToMove(move_str.c_str());
 
         if (max_weight < score) max_weight = score;
         weight_sum += score;
