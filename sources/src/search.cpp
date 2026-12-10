@@ -1292,6 +1292,8 @@ void CheckTimeout() {
         }
         else if (strcmp(command, "ponderhit") == 0)
             Glob.pondering = false;
+        else if (strcmp(command, "isready") == 0)
+            printfUciOut("readyok\n");
     }
 
     if (!Glob.pondering && !Glob.infinite && cEngine::msMoveTime >= 0 && GetMS() - cEngine::msStartTime >= cEngine::msMoveTime)
