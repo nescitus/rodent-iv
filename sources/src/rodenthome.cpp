@@ -213,6 +213,14 @@ void SetRodentHomeDir() {
             strcpy(exe_path, "./");
 
         RodentHomeDirWStr = CStr2WStr(exe_path);
+
+#if defined(RODENT_DATADIR)
+        // installed by `make install`: the data files are in RODENT_DATADIR, not next to the executable
+        std::string data_dir = MAKESTR(RODENT_DATADIR) "/";
+        if (!DirOrFileExists((std::string(exe_path) + "personalities/basic.ini").c_str())
+            && DirOrFileExists((data_dir + "personalities/basic.ini").c_str()))
+            RodentHomeDirWStr = CStr2WStr(data_dir.c_str());
+#endif
     }
 
 #endif
