@@ -518,7 +518,8 @@ int cEngine::SearchRoot(POS *p, int ply, int alpha, int beta, int depth, int *pv
         // this thread appears to be lagging behind
         // - let's restart it
 
-        if (Glob.finishedDepth >= depth && Glob.numberOfThreads > 1)
+        // (not with MultiPV: one thread searches all the lines at the same depth)
+        if (Glob.finishedDepth >= depth && Glob.numberOfThreads > 1 && Glob.multiPv == 1)
             return 0;
 
         // MAKE MOVE
