@@ -1,22 +1,26 @@
- #define the directory for the executable file
-BINDIR = /usr/bin
+ # Directory for `make install` (executable)
+BINDIR ?= /usr/bin
 
-#define the directory for the data files
-DATADIR = /usr/share/rodentIV
+# Directory for the data files (books, personalities).
+# Empty by default: no system path is built into the executable, which then looks
+# for its data next to itself, or in $RODENT4HOME if that variable is set.
+# For an installed version: make DATADIR=/usr/share/rodentIV && make DATADIR=/usr/share/rodentIV install
+DATADIR ?=
+DATAFLAG = $(if $(DATADIR),-DRODENT_DATADIR=$(DATADIR))
 
 # define the C compiler to use
 CC = g++
 
 # define the compile-time flags
-CFLAGS = -g -w -Wfatal-errors -pipe -DNDEBUG -O3 -fno-rtti -finline-functions -fprefetch-loop-arrays -DRODENT_DATADIR=$(DATADIR)
-C1FLAGS = -g -w -Wfatal-errors -pipe -DWRITEDEBUGFILE -DRODENT_DATADIR=$(DATADIR)
+CFLAGS = -g -w -Wfatal-errors -pipe -DNDEBUG -O3 -fno-rtti -finline-functions -fprefetch-loop-arrays $(DATAFLAG)
+C1FLAGS = -g -w -Wfatal-errors -pipe -DWRITEDEBUGFILE $(DATAFLAG)
 
 # define the link options
 LDFLAGS = -s -lm
 LD1FLAGS = -lm
 
 # define output name and settings file
-EXENAME= ../mac/rodentIV
+EXENAME= ../exe/rodentIV
 
 default: build
 
@@ -28,6 +32,7 @@ clean:
 	rm -f $(EXENAME)
 
 install:
+	@test -n "$(DATADIR)" || { echo "Set DATADIR, e.g. make DATADIR=/usr/share/rodentIV install"; exit 1; }
 	mkdir -p -m 755 $(BINDIR)
 	mkdir -p -m 755 $(DATADIR)
 	cp $(EXENAME) $(BINDIR)
