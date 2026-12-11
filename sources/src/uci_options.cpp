@@ -547,7 +547,10 @@ void ReadPersonality(const char *fileName) {
                 personalityFile = fopen(fileName, "r");
     printf_debug("reading personality '%s' (%s)\n", fileName, personalityFile == NULL ? "failure" : "success");
 
-    if (Glob.isNoisy)
+    // success is reported only in verbose mode, but a failure is always worth telling,
+    // except for basic.ini and default.txt (a missing basic.ini is already reported at startup)
+    bool isUserFile = strcmp(fileName, "basic.ini") && strcmp(fileName, "default.txt");
+    if (Glob.isNoisy || (personalityFile == NULL && isUserFile))
         printfUciOut("info string reading personality '%s' (%s)\n", fileName, personalityFile == NULL ? "failure" : "success");
 
     // Exit if this personality file doesn't exist
