@@ -408,9 +408,10 @@ std::string GetFullPath(const char *exe_file) {
 
 void printfLog(const char *preStr, const char *fmt, ...)
 {
-    va_list ap;
+    va_list ap, apLog;
 
     va_start(ap, fmt);
+    va_copy(apLog, ap); // vfprintf() consumes its list, so the log needs a copy of its own
 
     if (strcmp(preStr, ">> ")) // uci-in needn't echo
         vfprintf(stdout, fmt, ap);
@@ -424,12 +425,13 @@ void printfLog(const char *preStr, const char *fmt, ...)
             logFile = fopen(WStr2Str(LogFileWStr).c_str(), "a+");
             if (logFile) {
                 fprintf(logFile, "%s", preStr);
-                vfprintf(logFile, fmt, ap);
+                vfprintf(logFile, fmt, apLog);
                 fclose(logFile);
             }
         }
     }
 
+    va_end(apLog);
     va_end(ap);
 }
 
