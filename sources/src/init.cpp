@@ -24,10 +24,10 @@ If not, see <http://www.gnu.org/licenses/>.
 // initialize random numbers
 
 std::mt19937_64 e2(2018);
-std::uniform_int_distribution<U64> dist(std::llround(std::pow(2, 56)), std::llround(std::pow(2, 62)));
 
+// only used to vary the games of the weakest levels: the Zobrist keys are in zobrist.h
 U64 POS::Random64() {
-    return dist(e2);
+    return e2();
 }
 
 bool POS::Is960() {
@@ -80,14 +80,4 @@ void POS::Init() { // static init function
     Castle_B_K  = E8;
     Castle_B_RK = H8;
     Init960();
-
-    for (int i = 0; i < 12; i++)
-        for (int j = 0; j < 64; j++)
-            msZobPiece[i][j] = Random64();
-
-    for (int i = 0; i < 16; i++)
-        msZobCastle[i] = Random64();
-
-    for (int i = 0; i < 8; i++)
-        msZobEp[i] = Random64();
 }
